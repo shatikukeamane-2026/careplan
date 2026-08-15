@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ケアプランプロンプト生成</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 16px; background: #f8f9fa; color: #333; max-width: 600px; margin: 0 auto; }
+  h1 { font-size: 1.25rem; color: #1e293b; margin-bottom: 16px; text-align: center; }
+  .card { background: #ffffff; padding: 14px; margin-bottom: 14px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border: 1px solid #e2e8f0; }
+  .card-title { font-weight: bold; color: #0f172a; margin-bottom: 8px; font-size: 0.95rem; display: block; }
+  label { display: block; margin: 8px 0; font-size: 0.9rem; cursor: pointer; }
+  input[type="checkbox"], input[type="radio"] { margin-right: 8px; transform: scale(1.1); }
+  button { width: 100%; padding: 14px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: background 0.2s; }
+  button:active { background: #1d4ed8; }
+  .btn-copy { background: #10b981; margin-top: 8px; }
+  .btn-copy:active { background: #059669; }
+  textarea { width: 100%; height: 160px; margin-top: 8px; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.85rem; box-sizing: border-box; background: #f1f5f9; }
+</style>
+</head>
+<body>
+
+<h1>社畜ケアマネ式 プロンプト生成</h1>
+
+<div class="card">
+  <span class="card-title">■ 状態</span>
+  <label><input type="checkbox" name="state" value="筋力低下・転倒リスクあり"> 筋力低下・転倒リスク</label>
+  <label><input type="checkbox" name="state" value="認知機能低下・物忘れあり"> 認知機能低下・物忘れ</label>
+  <label><input type="checkbox" name="state" value="服薬管理が困難"> 服薬管理困難</label>
+</div>
+
+<div class="card">
+  <span class="card-title">■ 課題</span>
+  <label><input type="checkbox" name="issue" value="下肢筋力低下により室内での転倒リスクが高い"> 室内での転倒リスクが高い</label>
+  <label><input type="checkbox" name="issue" value="服薬の飲み忘れが発生している"> 服薬飲み忘れが発生</label>
+  <label><input type="checkbox" name="issue" value="日中の活動量が低下し閉じもいがち"> 閉じもいがち・活動量低下</label>
+</div>
+
+<div class="card">
+  <span class="card-title">■ 本人意向</span>
+  <label><input type="radio" name="intent_p" value="住み慣れた自宅でできる限り長く暮らしたい" checked> 自宅で長く暮らしたい</label>
+  <label><input type="radio" name="intent_p" value="安全にお風呂に入りたい"> 安全にお風呂に入りたい</label>
+</div>
+
+<div class="card">
+  <span class="card-title">■ 家族意向</span>
+  <label><input type="radio" name="intent_f" value="転倒による骨折や再入院を防ぎたい" checked> 転倒・再入院を防ぎたい</label>
+  <label><input type="radio" name="intent_f" value="介護負担を軽減し睡眠を確保したい"> 介護負担を軽減したい</label>
+</div>
+
+<button onclick="generatePrompt()">プロンプトを生成する</button>
+
+<div class="card" style="margin-top: 16px;">
+  <span class="card-title">■ 生成結果</span>
+  <textarea id="output" readonly placeholder="ボタンを押すとここに生成されます"></textarea>
+  <button class="btn-copy" onclick="copyText()">テキストをコピー</button>
+</div>
+
+<script>
+function generatePrompt() {
+  const states = Array.from(document.querySelectorAll('input[name="state"]:checked')).map(e => e.value).join('、') || '特記事項なし';
+  const issues = Array.from(document.querySelectorAll('input[name="issue"]:checked')).map(e => e.value).join('、') || '特記事項なし';
+  const intentP = document.querySelector('input[name="intent_p"]:checked')?.value || 'なし';
+  const intentF = document.querySelector('input[name="intent_f"]:checked')?.value || 'なし';
+
+  const text = `以下の要介護者情報をもとに、適切なケアプラン（第1表・第2表）を作成してください。
+
+【入力情報】
+■ 状態：${states}
+■ 課題：${issues}
+■ 本人意向：${intentP}
+■ 家族意向：${intentF}
+
+【出力フォーマット】
+1. 第1表：総合的な援助の方針（200〜300字程度、本人の強みやICFの視点を反映）
+2. 第2表：生活全般の解決すべき課題（ニーズ）、長期目標（6ヶ月）、短期目標（3ヶ月）
+※ニーズ・目標は選択された課題に合わせて1〜3パターン作成してください。`;
+
+  document.getElementById('output').value = text;
+}
+
+function copyText() {
+  const output = document.getElementById("output");
+  if (!output.value) {
+    alert("先にプロンプトを生成してください。");
+    return;
+  }
+  output.select();
+  navigator.clipboard.writeText(output.value);
+  alert("コピーしました！AIアプリに貼り付けてください。");
+}
+</script>
+
+</body>
+</html>
